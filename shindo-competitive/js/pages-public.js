@@ -15,43 +15,63 @@
   const posChange = (ch) => ch.to == null ? '↓ ' + t('out') : (ch.from == null ? '★ #' + ch.to : (ch.to < ch.from ? '↑ #' + ch.from + '→#' + ch.to : '↓ #' + ch.from + '→#' + ch.to));
 
   /* ===================== standings (leaderboard) =====================
-     One hairline table for the whole board. Positions #1–#3 are simply larger; open slots stay visible so an empty board still reads as a ranking. */
+     A podium for #1–#3 (the winner gets the stage) followed by a hairline table. Open slots keep their place so an empty board still looks like a ranking. */
+  const AR = SC.art;
   const chalHref = (ctx, id) => '#/challenges/new?ctx=' + encodeURIComponent(ctx) + '&defender=' + encodeURIComponent(id);
-  const originOf = (p, e) => (p.mode === '2v2' ? esc(U.region(e.region)) : esc(e.country || '—') + ' · ' + esc(U.regionAbbr(e.region)));
+  const originOf = (p, e) => (p.mode === '2v2' ? esc(U.region(e.region)) : AR.flag(e.country) + '<span>' + esc(e.country || '—') + ' · ' + esc(U.regionAbbr(e.region)) + '</span>');
+  const SHARD = ['#70C934', '#cfd6cf', '#C99468'];
+  function podium(d, ctx, list) {
+    const p = E.parse(ctx);
+    const slot = (i) => {
+      const id = list[i], rk = i + 1, e = id && E.ent(d, p.mode, id), st = 'style="--i:' + i + '"';
+      if (!e) return '<article class="pod pod-' + rk + ' open" ' + st + '><span class="pod-n" aria-hidden="true">' + rk + '</span>' + AR.shard('currentColor') + '<p class="pod-open">' + esc(t('rk.open')) + '</p></article>';
+      const s = E.stats(d, p.mode, id), mem = p.mode === '2v2' ? '<p class="pod-sub">' + E.members(d, e).map((m) => esc(m.name)).join(' + ') + '</p>' : '';
+      return '<article class="pod pod-' + rk + '" ' + st + '><span class="pod-n" aria-hidden="true">' + rk + '</span>' + AR.shard(SHARD[i]) +
+        '<a class="pod-name" href="#/' + (p.mode === '2v2' ? 'teams/' : 'players/') + esc(id) + '"><span class="sr">#' + rk + ' </span>' + esc(e.name) + '</a>' + mem + '<p class="pod-sub org">' + originOf(p, e) + '</p>' +
+        (E.suspended(d, p.mode, id) ? U.badge('bad', t('suspended')) : '') + (e.titles && e.titles.length ? '<div class="tags">' + U.titleBadges(e) + '</div>' : '') +
+        '<div class="pod-foot"><dl class="pod-rec"><div><dt>' + esc(t('col.w')) + '</dt><dd>' + s.w + '</dd></div><div><dt>' + esc(t('col.l')) + '</dt><dd>' + s.l + '</dd></div></dl><a class="go" href="' + chalHref(ctx, id) + '">' + esc(t('chal.challenge')) + U.icon('arrow') + '</a></div></article>';
+    };
+    return '<div class="podium">' + slot(0) + slot(1) + slot(2) + '</div>';
+  }
   function standings(d, ctx) {
-    const p = E.parse(ctx), list = E.list(d, ctx), cap = E.cap(ctx), n = Math.max(3, list.length);
-    const meta = '<p class="board-meta">' + esc(t('lb.filled', { n: list.length, cap })) + '</p>';
-    const rows = [];
-    for (let i = 0; i < n; i++) {
-      const id = list[i], e = id && E.ent(d, p.mode, id), cls = (i < 3 ? 'top r' + (i + 1) : '') + (e ? '' : ' open');
-      if (!e) { rows.push('<tr class="' + cls + '"><td class="c-rk"><span class="rk-n">' + (i + 1) + '</span></td><td class="c-who"><span class="nm">' + esc(t('rk.open')) + '</span></td><td class="hide-sm"></td><td class="hide-sm"></td><td class="hide-sm"></td><td class="show-sm"></td><td class="c-go"></td></tr>'); continue; }
-      const s = E.stats(d, p.mode, id), sub = p.mode === '2v2' ? E.members(d, e).map((m) => esc(m.name)).join(' + ') : '';
-      rows.push('<tr class="' + cls + '"><td class="c-rk"><span class="rk-n">' + (i + 1) + '</span></td><td class="c-who"><a class="nm" href="#/' + (p.mode === '2v2' ? 'teams/' : 'players/') + esc(id) + '"><span class="sr">#' + (i + 1) + ' </span>' + esc(e.name) + '</a>' + (sub ? '<span class="sub">' + sub + '</span>' : '') + '<span class="sub show-sm">' + originOf(p, e) + '</span>' + (E.suspended(d, p.mode, id) ? U.badge('bad', t('suspended')) : '') + (e.titles && e.titles.length ? '<span class="tags">' + U.titleBadges(e) + '</span>' : '') + '</td>' +
-        '<td class="hide-sm c-org">' + originOf(p, e) + '</td><td class="c-n hide-sm">' + s.w + '</td><td class="c-n hide-sm">' + s.l + '</td><td class="c-n show-sm">' + s.w + '–' + s.l + '</td>' +
-        '<td class="c-go"><a class="go" href="' + chalHref(ctx, id) + '" aria-label="' + esc(t('chal.challengeThis') + ': ' + e.name) + '"><span class="hide-sm">' + esc(t('chal.challenge')) + '</span>' + U.icon('arrow') + '</a></td></tr>');
+    const p = E.parse(ctx), list = E.list(d, ctx), cap = E.cap(ctx);
+    let ticks = ''; for (let i = 0; i < cap; i++) ticks += '<i' + (i < list.length ? ' class="on"' : '') + '></i>';
+    const meta = '<div class="board-meta"><span>' + esc(t('lb.filled', { n: list.length, cap })) + '</span><span class="ticks" role="img" aria-label="' + list.length + '/' + cap + '">' + ticks + '</span></div>';
+    let html = meta + podium(d, ctx, list);
+    if (!list.length) return html + '<p class="board-note">' + esc(t('rk.openAtLaunch')) + '</p>';
+    if (list.length > 3) {
+      html += '<div class="stand-wrap"><table class="stand"><thead><tr><th class="c-rk">#</th><th>' + esc(t('col.competitor')) + '</th><th class="hide-sm">' + esc(t('origin')) + '</th><th class="c-n hide-sm">' + esc(t('col.w')) + '</th><th class="c-n hide-sm">' + esc(t('col.l')) + '</th><th class="c-n show-sm">' + esc(t('wl')) + '</th><th class="c-go"><span class="sr">' + esc(t('chal.challenge')) + '</span></th></tr></thead><tbody>' +
+        list.slice(3).map((id, k) => {
+          const i = k + 3, e = E.ent(d, p.mode, id); if (!e) return '';
+          const s = E.stats(d, p.mode, id), sub = p.mode === '2v2' ? E.members(d, e).map((m) => esc(m.name)).join(' + ') : '';
+          return '<tr style="--i:' + Math.min(k, 14) + '"><td class="c-rk"><span class="rk-n">' + (i + 1) + '</span></td><td class="c-who"><a class="nm" href="#/' + (p.mode === '2v2' ? 'teams/' : 'players/') + esc(id) + '">' + esc(e.name) + '</a>' + (sub ? '<span class="sub">' + sub + '</span>' : '') + '<span class="sub show-sm org">' + originOf(p, e) + '</span>' + (E.suspended(d, p.mode, id) ? U.badge('bad', t('suspended')) : '') + (e.titles && e.titles.length ? '<span class="tags">' + U.titleBadges(e) + '</span>' : '') + '</td>' +
+            '<td class="hide-sm c-org"><span class="org">' + originOf(p, e) + '</span></td><td class="c-n hide-sm">' + s.w + '</td><td class="c-n hide-sm">' + s.l + '</td><td class="c-n show-sm">' + s.w + '–' + s.l + '</td>' +
+            '<td class="c-go"><a class="go" href="' + chalHref(ctx, id) + '" aria-label="' + esc(t('chal.challengeThis') + ': ' + e.name) + '"><span class="hide-sm">' + esc(t('chal.challenge')) + '</span>' + U.icon('arrow') + '</a></td></tr>';
+        }).join('') + '</tbody></table></div>';
     }
-    return meta + '<div class="stand-wrap"><table class="stand"><thead><tr><th class="c-rk">#</th><th>' + esc(t('col.competitor')) + '</th><th class="hide-sm">' + esc(t('origin')) + '</th><th class="c-n hide-sm">' + esc(t('col.w')) + '</th><th class="c-n hide-sm">' + esc(t('col.l')) + '</th><th class="c-n show-sm">' + esc(t('wl')) + '</th><th class="c-go"><span class="sr">' + esc(t('chal.challenge')) + '</span></th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' +
-      (list.length ? '' : '<p class="board-note">' + esc(t('rk.openAtLaunch')) + '</p>');
+    return html;
   }
   P.leaderboard = standings;
 
-  /* ===================== HOME =====================
-     Deliberately small: a hero (name, headline, one sentence, one action) and a quiet index of where to go. */
+  /* ===================== HOME ===================== */
   const hrefOf = (ctx) => '#/rankings/' + ctx.split('.').join('/');
+  const rv = (i) => ' data-reveal style="--d:' + (i * 70) + 'ms"';
   P.home = (d) => {
-    const idx = [[t('cat.overall') + ' 1v1', hrefOf('overall.1v1.global')], [t('cat.overall') + ' 2v2', hrefOf('overall.2v2.global')], [t('cat.tournament') + ' 1v1', hrefOf('tournament.1v1.global')], [t('cat.spec'), '#/rankings/spec']];
-    return '<!--raw--><section class="hero"><div class="wrap hero-in"><p class="eyebrow">Shindo Competitive</p><h1>' + esc(t('home.h1')) + '</h1><p class="lede">' + esc(t('home.sub')) + '</p>' +
-      '<a class="btn primary" href="#/rankings">' + esc(t('home.cta.rank')) + U.icon('arrow') + '</a></div></section>' +
-      '<section class="index"><div class="wrap index-in"><h2 class="label">' + esc(t('nav.rankings')) + '</h2><ul class="idx">' + idx.map((x) => '<li><a href="' + x[1] + '">' + esc(x[0]) + U.icon('arrow') + '</a></li>').join('') + '</ul></div></section>' +
-      '<section class="index"><div class="wrap index-in"><h2 class="label">' + esc(t('home.regions')) + '</h2><ul class="reg">' + C.regions.map((r) => '<li><a href="#/rankings/overall/1v1/' + r.id + '">' + esc(t('region.' + r.id)) + '</a></li>').join('') + '</ul></div></section>';
+    const modes = [['o1', t('cat.overall') + ' 1v1', hrefOf('overall.1v1.global')], ['o2', t('cat.overall') + ' 2v2', hrefOf('overall.2v2.global')], ['tr', t('cat.tournament') + ' 1v1', hrefOf('tournament.1v1.global')], ['sp', t('cat.spec'), '#/rankings/spec']];
+    return '<!--raw--><section class="hero" id="hero"><div class="hero-art">' + AR.hero() + '</div><div class="wrap hero-in"><div class="hero-copy"><p class="eyebrow" style="--i:0">Shindo Competitive</p><h1 style="--i:1">' + esc(t('home.h1')) + '</h1><p class="lede" style="--i:2">' + esc(t('home.sub')) + '</p>' +
+      '<a class="btn primary" style="--i:3" href="#/rankings">' + esc(t('home.cta.rank')) + U.icon('arrow') + '</a></div></div></section>' +
+      '<section class="sect"><div class="wrap"><header class="sec-h"' + rv(0) + '><p class="label">' + esc(t('home.regions')) + '</p><h2>' + esc(t('home.regions.title')) + '</h2></header><div class="rg-grid">' +
+      C.regions.map((r, i) => '<a class="rt" href="#/rankings/overall/1v1/' + r.id + '"' + rv(i).replace('style="', 'style="--acc:' + AR.accent(r.id) + ';') + '>' + AR.region(r.id) + '<span class="rt-l"><b>' + r.abbr + '</b><span>' + esc(t('region.' + r.id)) + '</span><small>' + esc(t('region.top')) + '</small></span><span class="rt-go">' + U.icon('arrow') + '</span></a>').join('') + '</div></div></section>' +
+      '<section class="sect last"><div class="wrap"><header class="sec-h"' + rv(0) + '><p class="label">' + esc(t('nav.rankings')) + '</p></header><div class="mt-grid">' +
+      modes.map((m, i) => '<a class="mt" href="' + m[2] + '"' + rv(i) + '>' + AR.mode(m[0]) + '<b>' + esc(m[1]) + '</b><span class="go">' + esc(t('div.open')) + U.icon('arrow') + '</span></a>').join('') + '</div></div></section>';
   };
 
   /* ===================== RANKINGS ===================== */
   P.rankings = (d, a) => {
     let cat = a[0] || 'overall'; if (!['overall', 'tournament', 'spec'].includes(cat)) cat = 'overall';
-    const base = '#/rankings/'; let controls = '', board = '', title = '', note = '';
+    const base = '#/rankings/'; let controls = '', board = '', title = '', note = '', scopeId = 'global';
     const catNav = ['overall', 'tournament', 'spec'].map((c) => '<a class="cat' + (c === cat ? ' on' : '') + '" href="' + base + (c === 'spec' ? 'spec' : c + '/1v1/global') + '"' + (c === cat ? ' aria-current="page"' : '') + '>' + esc(t('cat.' + c)) + '</a>').join('');
-    const rail = (items) => '<nav class="rail" aria-label="' + esc(t('rk.region')) + '">' + items.map((i) => i.sep ? '<span class="rail-sep"></span>' : '<a class="rail-i' + (i.on ? ' on' : '') + '" href="' + i.href + '"' + (i.title ? ' title="' + esc(i.title) + '"' : '') + (i.on ? ' aria-current="true"' : '') + '>' + esc(i.label) + ' <small>' + i.count + '</small></a>').join('') + '</nav>';
+    const rail = (items) => '<nav class="rail" aria-label="' + esc(t('rk.region')) + '">' + items.map((i) => '<a class="rail-i' + (i.on ? ' on' : '') + '" href="' + i.href + '"' + (i.on ? ' aria-current="true"' : '') + '>' + esc(i.label) + ' <small>' + i.count + '</small></a>').join('') + '</nav>';
     if (cat === 'spec') {
       const group = C.groups.includes(a[1]) ? a[1] : 'swords', items = d.catalog[group] || [], item = items.find((i) => i.id === a[2]) || items[0];
       controls = '<div class="ctl"><span class="ctl-l">' + esc(t('category')) + '</span><div class="seg-sq">' + C.groups.map((g) => '<a class="' + (g === group ? 'on' : '') + '" href="' + base + 'spec/' + g + '">' + esc(t('grp.' + g)) + '</a>').join('') + '</div></div>';
@@ -62,15 +82,21 @@
       }
     } else {
       const mode = cat === 'tournament' ? '1v1' : (a[1] === '2v2' ? '2v2' : '1v1');
-      const scope = a[2] === 'global' || C.regions.some((r) => r.id === a[2]) ? a[2] : 'global', ctx = E.ctx(cat, mode, scope);
+      const scope = a[2] === 'global' || C.regions.some((r) => r.id === a[2]) ? a[2] : 'global', ctx = E.ctx(cat, mode, scope); scopeId = scope;
       controls = '<div class="ctl"><span class="ctl-l">' + esc(t('rk.modality')) + '</span>' + (cat === 'overall' ? '<div class="seg-sq">' + ['1v1', '2v2'].map((m) => '<a class="' + (m === mode ? 'on' : '') + '" href="' + base + 'overall/' + m + '/' + scope + '">' + m + '</a>').join('') + '</div>' : '<div class="seg-sq"><span class="on">1v1</span></div><span class="ctl-n">' + esc(t('rk.tournamentOnly')) + '</span>') + '</div>' +
-        '<div class="ctl"><span class="ctl-l">' + esc(t('rk.region')) + '</span>' + rail([{ label: t('scope.global'), count: E.list(d, E.ctx(cat, mode, 'global')).length + '/20', href: base + cat + '/' + mode + '/global', on: scope === 'global' }, { sep: 1 }].concat(C.regions.map((r) => ({ label: r.abbr, title: t('region.' + r.id), count: E.list(d, E.ctx(cat, mode, r.id)).length + '/40', href: base + cat + '/' + mode + '/' + r.id, on: scope === r.id })))) + '</div>';
+        '<div class="rg-strip" role="list" aria-label="' + esc(t('rk.region')) + '">' +
+        ['global'].concat(C.regions.map((r) => r.id)).map((id) => {
+          const r = C.regions.find((x) => x.id === id), on = scope === id, cnt = E.list(d, E.ctx(cat, mode, id)).length + '/' + (r ? 40 : 20);
+          return '<a role="listitem" class="rg-t' + (on ? ' on' : '') + '" style="--acc:' + (r ? AR.accent(id) : '#70C934') + '" href="' + base + cat + '/' + mode + '/' + id + '"' + (on ? ' aria-current="true"' : '') + ' title="' + esc(r ? t('region.' + id) : t('scope.global')) + '">' + (r ? AR.region(id) : AR.globe()) + '<span class="rg-t-l"><b>' + esc(r ? r.abbr : t('scope.global')) + '</b><small>' + cnt + '</small></span></a>';
+        }).join('') + '</div>';
       title = t('cat.' + cat) + ' ' + mode + ' · ' + (scope === 'global' ? t('scope.global') : t('region.' + scope));
       board = standings(d, ctx); note = scope === 'global' ? t('rule.globalEntry') : (mode === '2v2' ? t('rule.regional2v2') : ''); if (cat === 'tournament') note = (note ? note + ' ' : '') + t('tour.note');
     }
-    return '<header class="rk-head"><p class="kicker">' + esc(d.season.name) + '</p><h1>' + esc(t('rk.title')) + '</h1></header><nav class="cats" aria-label="' + esc(t('nav.rankings')) + '">' + catNav + '</nav>' +
+    const vb = '0 20 400 280', art = scopeId === 'global' ? AR.globe({ vb }) : AR.region(scopeId, { vb });
+    return '<header class="rk-head"><div class="rk-copy"><p class="kicker">' + esc(d.season.name) + '</p><h1>' + esc(t('rk.title')) + '</h1></div><div class="rk-art" style="--acc:' + (scopeId === 'global' ? '#70C934' : AR.accent(scopeId)) + '">' + art + '</div></header><nav class="cats" aria-label="' + esc(t('nav.rankings')) + '">' + catNav + '</nav>' +
       '<div class="controls">' + controls + '</div>' + (title ? '<h2 class="board-title">' + esc(title) + '</h2>' : '') + '<section class="board">' + board + '</section>' + (note ? '<p class="board-note">' + esc(note) + '</p>' : '');
   };
+
 
   /* ===================== PLAYERS ===================== */
   P.players = (d) => {

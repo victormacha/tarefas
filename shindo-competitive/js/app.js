@@ -3,6 +3,21 @@
   const SC = window.SC, S = SC.store, U = SC.ui, P = SC.pages, A = SC.actions, t = U.t, esc = U.esc;
   const NAV = [['', 'nav.home'], ['rankings', 'nav.rankings'], ['players', 'nav.players'], ['teams', 'nav.teams'], ['challenges', 'nav.challenges'], ['matches', 'nav.matches'], ['hall-of-fame', 'nav.hof'], ['rules', 'nav.rules'], ['admin', 'nav.admin']];
   const app = SC.app = {};
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.documentElement.classList.add('js');
+  let io = null;
+  function reveal() {
+    const els = document.querySelectorAll('#app [data-reveal]:not(.in)'); if (!els.length) return;
+    if (!('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('in')); return; }
+    if (!io) io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+    els.forEach((e) => io.observe(e));
+  }
+  /* Hero parallax: layers drift a few pixels against the pointer. Off when the user asks for reduced motion. */
+  function parallax() {
+    const h = document.getElementById('hero'); if (!h || reduce) return;
+    h.addEventListener('pointermove', (e) => { const r = h.getBoundingClientRect(); h.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3)); h.style.setProperty('--my', ((e.clientY - r.top) / r.height * 2 - 1).toFixed(3)); });
+    h.addEventListener('pointerleave', () => { h.style.setProperty('--mx', 0); h.style.setProperty('--my', 0); });
+  }
 
   function parse() {
     const h = location.hash.replace(/^#/, '') || '/', i = h.indexOf('?');
@@ -42,7 +57,9 @@
     const y = window.scrollY, r = parse();
     const html = view(r); document.getElementById('app').innerHTML = html.startsWith('<!--raw-->') ? html : '<div class="wrap page">' + html + '</div>';
     shell(); document.title = 'Shindo Competitive' + (S.isDemo() ? ' [DEMO]' : '');
-    if (!keep) window.scrollTo(0, 0); else window.scrollTo(0, y);
+    const main = document.getElementById('app'); main.classList.remove('enter');
+    if (!keep) { window.scrollTo(0, 0); void main.offsetWidth; main.classList.add('enter'); } else window.scrollTo(0, y);
+    reveal(); parallax();
     document.querySelectorAll('#app [data-filter]').forEach(applyFilter);
     document.getElementById('nav').classList.remove('open');
   };
