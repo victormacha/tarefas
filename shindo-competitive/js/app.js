@@ -12,11 +12,13 @@
     if (!io) io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
     els.forEach((e) => io.observe(e));
   }
-  /* Hero parallax: layers drift a few pixels against the pointer. Off when the user asks for reduced motion. */
+  /* Region panels: the artwork leans a few pixels toward the pointer. Off when the user asks for reduced motion. */
   function parallax() {
-    const h = document.getElementById('hero'); if (!h || reduce) return;
-    h.addEventListener('pointermove', (e) => { const r = h.getBoundingClientRect(); h.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3)); h.style.setProperty('--my', ((e.clientY - r.top) / r.height * 2 - 1).toFixed(3)); });
-    h.addEventListener('pointerleave', () => { h.style.setProperty('--mx', 0); h.style.setProperty('--my', 0); });
+    const g = document.querySelector('.gate-grid'); if (!g || reduce) return;
+    g.querySelectorAll('.rt').forEach((el) => {
+      el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); el.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3)); el.style.setProperty('--my', ((e.clientY - r.top) / r.height * 2 - 1).toFixed(3)); });
+      el.addEventListener('pointerleave', () => { el.style.setProperty('--mx', 0); el.style.setProperty('--my', 0); });
+    });
   }
 
   function parse() {
@@ -76,6 +78,8 @@
     const lang = e.target.closest('[data-lang]'); if (lang) { S.setLang(lang.dataset.lang); app.refresh(); return; }
     if (e.target.closest('#menu-btn')) { document.getElementById('nav').classList.toggle('open'); return; }
     if (e.target.closest('#nav a')) document.getElementById('nav').classList.remove('open');
+    const rt = e.target.closest('.rt[data-region]');
+    if (rt && !reduce && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) { e.preventDefault(); const g = rt.closest('.gate-grid'); if (g.classList.contains('picked')) return; g.classList.add('picked'); rt.classList.add('sel'); setTimeout(() => { location.hash = rt.getAttribute('href').slice(1); }, 480); return; }
     const sc = e.target.closest('[data-scroll]'); if (sc) { e.preventDefault(); const el = document.getElementById(sc.dataset.scroll); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     const a = e.target.closest('[data-action]'); if (!a) return;
     const fn = A[a.dataset.action]; if (fn) fn(a, e); else console.warn('Unhandled action', a.dataset.action);

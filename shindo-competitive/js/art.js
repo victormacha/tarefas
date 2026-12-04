@@ -127,11 +127,17 @@
       wave(396, 10, 150, p.front, 'ly ly-f wv wv2') + '<ellipse cx="86" cy="440" rx="44" ry="10" fill="none" stroke="' + p.acc + '" stroke-dasharray="3 6" opacity=".6"/>'
   };
   /* A.region(id, {vb}) -> SVG string (or <img> if SC.config.assets.regions[id] is set) */
+  /* Real artwork: SC.config.assets.regions[id] may be a base path (assets/regions/SA -> SA-800.webp + SA-1600.webp, made by tools/optimize-assets.py)
+     or a single file (assets/regions/SA.webp). When null the original SVG illustration below is used as a stand-in. */
+  const imgFor = (as) => {
+    if (/\.(webp|avif|jpe?g|png)$/i.test(as)) return '<img class="rgart img" src="' + as + '" alt="" loading="lazy" decoding="async">';
+    return '<img class="rgart img" src="' + as + '-1600.webp" srcset="' + as + '-800.webp 800w, ' + as + '-1600.webp 1600w" sizes="(max-width: 860px) 50vw, 40vw" alt="" loading="lazy" decoding="async">';
+  };
   A.region = (id, o) => {
     const as = SC.config.assets && SC.config.assets.regions && SC.config.assets.regions[id];
-    if (as) return '<img class="rgart img" src="' + as + '" alt="" loading="lazy">';
+    if (as) return imgFor(as);
     const p = PAL[id]; if (!p) return '';
-    return '<svg class="rgart" viewBox="' + ((o && o.vb) || '0 30 400 480') + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect x="-40" y="-40" width="480" height="640" fill="' + p.bg + '"/>' + SCENE[id](p) + '</svg>';
+    return '<svg class="rgart" viewBox="' + ((o && o.vb) || '0 30 400 480') + '" preserveAspectRatio="' + ((o && o.par) || 'xMidYMid slice') + '" aria-hidden="true" focusable="false"><rect x="-40" y="-40" width="480" height="640" fill="' + p.bg + '"/>' + SCENE[id](p) + '</svg>';
   };
   /* Global emblem: a faceted globe with a node per region */
   A.globe = (o) => {
@@ -142,32 +148,6 @@
       '<g stroke="' + g + '" stroke-opacity=".35" fill="none"><polyline points="' + ['NA', 'EU', 'AS', 'OC', 'AF', 'SA', 'NA'].map((k) => nodes[k].join(',')).join(' ') + '"/></g>' +
       Object.keys(nodes).map((k, i) => '<circle class="pulse" style="animation-delay:' + n1(i * .5) + 's" cx="' + nodes[k][0] + '" cy="' + nodes[k][1] + '" r="5" fill="' + PAL[k].acc + '"/>').join('') + '</g>' +
       '<g class="ly ly-b"><polygon points="-40,330 60,280 130,320 210,260 300,330 380,290 440,330 440,560 -40,560" fill="#16301f"/></g><g class="ly ly-m"><polygon points="-40,390 90,350 190,392 300,346 440,392 440,560 -40,560" fill="#112417"/></g><g class="ly ly-f"><polygon points="-40,440 120,420 260,446 440,424 440,560 -40,560" fill="#0b160f"/></g></svg>';
-  };
-
-  /* ======================= HERO COMPOSITION (1000x720) ======================= */
-  const leaf = (x, y, s, d, dl) => '<g class="leaf" style="--dx:' + (-90 - s * 30) + 'px;--dy:' + (180 + s * 40) + 'px;animation-duration:' + d + 's;animation-delay:-' + dl + 's"><path transform="translate(' + x + ' ' + y + ') scale(' + s + ')" d="M0 0C6-7 15-7 20 0C15 7 6 7 0 0Z" fill="#70C934" opacity=".55"/></g>';
-  const blade = (rot, cls) => '<g class="bl ' + cls + '"><g transform="translate(640 300) rotate(' + rot + ') translate(-60 0)">' +
-    '<rect x="-128" y="-6" width="92" height="12" fill="#0b120e" stroke="#70C934" stroke-opacity=".5"/><path d="M-110-6v12M-92-6v12M-74-6v12M-56-6v12" stroke="#70C934" stroke-opacity=".5"/><circle cx="-132" cy="0" r="8" fill="#70C934"/>' +
-    '<rect x="-36" y="-24" width="12" height="48" fill="#70C934"/><polygon points="-24,-9 168,-9 226,0 168,9 -24,9" fill="#e9eee6"/><polygon points="-24,0 226,0 168,9 -24,9" fill="#bcc8bd"/><line x1="-24" y1="0" x2="200" y2="0" stroke="#70C934" stroke-width="1.2" stroke-opacity=".7"/></g></g>';
-  const pillar = (x, h, num, col, face, top, side, cls) => {
-    const w = 96, y = 700 - h, d = 16;
-    return '<g class="pil ' + cls + '" style="transform-origin:' + (x + w / 2) + 'px 700px">' + rect(x, y, w, h, face) + '<polygon points="' + x + ',' + y + ' ' + (x + d) + ',' + (y - d + 4) + ' ' + (x + w + d) + ',' + (y - d + 4) + ' ' + (x + w) + ',' + y + '" fill="' + top + '"/><polygon points="' + (x + w) + ',' + y + ' ' + (x + w + d) + ',' + (y - d + 4) + ' ' + (x + w + d) + ',' + (700 - d + 4) + ' ' + (x + w) + ',700" fill="' + side + '"/>' +
-      '<text x="' + (x + w / 2) + '" y="' + (y + 64) + '" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="600" font-size="60" fill="' + col + '">' + num + '</text></g>';
-  };
-  A.hero = () => {
-    const as = SC.config.assets && SC.config.assets.hero;
-    if (as) return '<img class="hero-img" src="' + as + '" alt="" loading="eager">';
-    const g = '#70C934';
-    return '<svg class="hero-svg" viewBox="0 0 1000 720" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">' +
-      '<g class="px px-1"><g class="rings" fill="none" stroke="' + g + '"><circle class="spin slow" style="transform-origin:640px 300px" cx="640" cy="300" r="318" stroke-opacity=".3" stroke-width="7" stroke-dasharray="1 17"/><circle cx="640" cy="300" r="262" stroke-opacity=".16"/><circle class="spin slow rev" style="transform-origin:640px 300px" cx="640" cy="300" r="214" stroke-opacity=".28" stroke-dasharray="3 12"/></g>' +
-      '<circle class="moon" cx="640" cy="300" r="164" fill="#173D27"/><circle cx="640" cy="300" r="164" fill="none" stroke="' + g + '" stroke-opacity=".55"/><circle cx="640" cy="300" r="118" fill="none" stroke="' + g + '" stroke-opacity=".18"/></g>' +
-      '<g class="px px-2">' + blade(-42, 'bl-a') + blade(-138, 'bl-b') + '</g>' +
-      '<g class="px px-3"><polygon points="-60,560 100,470 200,522 330,420 450,520 560,468 700,542 830,438 960,520 1060,478 1060,720 -60,720" fill="#142a1e"/><polygon points="330,420 360,452 340,446 322,462" fill="#fff" opacity=".12"/><polygon points="830,438 858,470 842,466 822,482" fill="#fff" opacity=".12"/></g>' +
-      '<g class="px px-4"><polygon points="-60,628 120,564 260,614 400,546 540,620 690,558 820,614 950,572 1060,606 1060,720 -60,720" fill="#101713"/></g>' +
-      '<g class="px px-5">' + pillar(520, 132, 2, '#cfd6cf', '#173a29', '#27503a', '#0f261a', 'pil-2') + pillar(636, 196, 1, g, '#1d4731', '#2f6a49', '#123023', 'pil-1') + pillar(752, 100, 3, '#C99468', '#153625', '#235039', '#0e2218', 'pil-3') +
-      '<g class="gem" style="transform-origin:700px 440px"><polygon points="700,432 722,458 700,486 678,458" fill="' + g + '"/><polygon points="700,432 722,458 700,458" fill="#9be25f"/><line x1="700" y1="492" x2="700" y2="500" stroke="' + g + '" stroke-opacity=".6"/></g></g>' +
-      '<g class="px px-6">' + leaf(380, 120, 1, 17, 3) + leaf(520, 40, .8, 21, 9) + leaf(830, 70, 1.1, 19, 5) + leaf(940, 180, .7, 23, 12) + leaf(300, 300, .9, 18, 7) + leaf(760, 260, .6, 25, 14) + leaf(600, 20, .7, 20, 1) +
-      '<g class="spin slower" style="transform-origin:900px 120px"><path d="M900 94l7 19 19 7-19 7-7 19-7-19-19-7 19-7z" fill="#e9eee6" opacity=".75"/><circle cx="900" cy="120" r="3.5" fill="#101713"/></g>' + tw([[430, 70, 4], [560, 150, 3], [980, 300, 3.5], [350, 220, 3]], '#fff', .6) + '</g></svg>';
   };
 
   /* ======================= MODE EMBLEMS (64x64) ======================= */

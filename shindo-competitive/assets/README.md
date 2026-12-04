@@ -1,13 +1,16 @@
-# Own artwork slots
+# Region artwork
 
-The site ships with original, hand-built SVG art (`js/art.js`) and needs no image files.
-To use your own illustrations, drop files here and point to them in `js/config.js` → `SC.config.assets`:
+The site works without any image file: each region shows an original SVG stand-in (`js/art.js`). Real artwork replaces it per region.
 
-```js
-assets: { hero: 'assets/hero/hero.webp', regions: { SA: 'assets/regions/SA.webp', NA: null, EU: null, AS: null, AF: null, OC: null } }
-```
+## How to add an image
+1. Put the original in `assets/_source/` named by region id: `SA`, `NA`, `EU`, `AS`, `AF`, `OC` (`.jpg`, `.png` or `.webp`).
+2. Run `python3 tools/optimize-assets.py` (needs Pillow). It writes `assets/regions/<ID>-800.webp` and `-1600.webp`.
+3. In `js/config.js`, set `SC.config.assets.regions.SA = 'assets/regions/SA'` (base path, no extension). `null` keeps the SVG stand-in.
+4. **Fill in `assets/SOURCES.md` for that file** (source, author, licence, permission). Do not publish an image without a row there.
 
-- `null` keeps the built-in SVG for that slot; a path replaces it.
-- Region art: portrait, about 800 x 960 px (5:6). Keep the key subject in the upper-middle; the caption overlays the bottom.
-- Hero art: about 2000 x 1440 px, subject on the right, left side calm (text sits there). Transparent PNG/WebP works best.
-- Use only artwork you own or have rights to. Do not use official Shindo Life character art or third-party images.
+## Art brief
+- Landscape-leaning, about 3:2, at least 1600 px wide; the key subject in the upper two thirds. The caption (abbreviation, name) overlays the bottom.
+- The panels crop differently (wide, medium, narrow), so avoid important detail at the far edges.
+- One consistent grade across the six (similar contrast and saturation) so they read as a set.
+- No watermarks, no text, no third-party logos.
+- Keep `assets/_source/` out of the published site (originals are large).

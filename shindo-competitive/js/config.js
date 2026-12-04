@@ -5,8 +5,8 @@ SC.config = {
     { id: 'SA', abbr: 'S.A.' }, { id: 'NA', abbr: 'N.A.' }, { id: 'EU', abbr: 'EU' },
     { id: 'AS', abbr: 'AS' }, { id: 'AF', abbr: 'AF' }, { id: 'OC', abbr: 'OC' }
   ],
-  // Optional own artwork. Leave null to use the built-in SVG art; set a path (e.g. 'assets/regions/SA.webp') to replace it. See assets/README.md.
-  assets: { hero: null, regions: { SA: null, NA: null, EU: null, AS: null, AF: null, OC: null } },
+  // Real artwork per region. null = built-in SVG stand-in. Set a base path such as 'assets/regions/SA' (see assets/README.md and assets/SOURCES.md).
+  assets: { regions: { SA: null, NA: null, EU: null, AS: null, AF: null, OC: null } },
   caps: { global: 20, regional: 40, spec: 5 },
   regionalTopForGlobal: 5,
   challenge: {

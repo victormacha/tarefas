@@ -58,12 +58,11 @@
   const rv = (i) => ' data-reveal style="--d:' + (i * 70) + 'ms"';
   P.home = (d) => {
     const modes = [['o1', t('cat.overall') + ' 1v1', hrefOf('overall.1v1.global')], ['o2', t('cat.overall') + ' 2v2', hrefOf('overall.2v2.global')], ['tr', t('cat.tournament') + ' 1v1', hrefOf('tournament.1v1.global')], ['sp', t('cat.spec'), '#/rankings/spec']];
-    return '<!--raw--><section class="hero" id="hero"><div class="hero-art">' + AR.hero() + '</div><div class="wrap hero-in"><div class="hero-copy"><p class="eyebrow" style="--i:0">Shindo Competitive</p><h1 style="--i:1">' + esc(t('home.h1')) + '</h1><p class="lede" style="--i:2">' + esc(t('home.sub')) + '</p>' +
-      '<a class="btn primary" style="--i:3" href="#/rankings">' + esc(t('home.cta.rank')) + U.icon('arrow') + '</a></div></div></section>' +
-      '<section class="sect"><div class="wrap"><header class="sec-h"' + rv(0) + '><p class="label">' + esc(t('home.regions')) + '</p><h2>' + esc(t('home.regions.title')) + '</h2></header><div class="rg-grid">' +
-      C.regions.map((r, i) => '<a class="rt" href="#/rankings/overall/1v1/' + r.id + '"' + rv(i).replace('style="', 'style="--acc:' + AR.accent(r.id) + ';') + '>' + AR.region(r.id) + '<span class="rt-l"><b>' + r.abbr + '</b><span>' + esc(t('region.' + r.id)) + '</span><small>' + esc(t('region.top')) + '</small></span><span class="rt-go">' + U.icon('arrow') + '</span></a>').join('') + '</div></div></section>' +
-      '<section class="sect last"><div class="wrap"><header class="sec-h"' + rv(0) + '><p class="label">' + esc(t('nav.rankings')) + '</p></header><div class="mt-grid">' +
-      modes.map((m, i) => '<a class="mt" href="' + m[2] + '"' + rv(i) + '>' + AR.mode(m[0]) + '<b>' + esc(m[1]) + '</b><span class="go">' + esc(t('div.open')) + U.icon('arrow') + '</span></a>').join('') + '</div></div></section>';
+    return '<!--raw--><section class="gate"><div class="wrap"><header class="gate-h"><p class="eyebrow">Shindo Competitive · ' + esc(d.season.name) + '</p><h1>' + esc(t('home.pick')) + '</h1></header><nav class="gate-grid" aria-label="' + esc(t('home.pick')) + '">' +
+      C.regions.map((r, i) => '<a class="rt" data-region="' + r.id + '" href="#/rankings/overall/1v1/' + r.id + '" style="--acc:' + AR.accent(r.id) + ';--i:' + i + '">' + AR.region(r.id, { vb: '0 10 400 330', par: 'xMaxYMid slice' }) + '<span class="rt-l"><b>' + r.abbr + '</b><span class="rt-name">' + esc(t('region.' + r.id)) + '</span><small class="rt-top">' + esc(t('region.top')) + '</small></span><span class="rt-go">' + U.icon('arrow') + '</span></a>').join('') + '</nav></div></section>' +
+      '<section class="sect"><div class="wrap"><header class="sec-h"' + rv(0) + '><p class="label">' + esc(t('nav.rankings')) + '</p></header><div class="mt-grid">' +
+      modes.map((m, i) => '<a class="mt" href="' + m[2] + '"' + rv(i) + '>' + AR.mode(m[0]) + '<b>' + esc(m[1]) + '</b><span class="go">' + esc(t('div.open')) + U.icon('arrow') + '</span></a>').join('') + '</div></div></section>' +
+      '<section class="sect last"><div class="wrap launch"><header class="sec-h"' + rv(0) + '><p class="label">' + esc(t('strip.phase')) + '</p><h2>' + esc(t('home.launchTitle')) + '</h2></header><div' + rv(1) + '><p class="lede">' + esc(t('home.launchText')) + '</p><div class="btn-row"><a class="btn primary" href="#/players">' + esc(t('home.register')) + U.icon('arrow') + '</a><a class="btn ghost" href="#/rules">' + esc(t('nav.rules')) + '</a></div></div></div></section>';
   };
 
   /* ===================== RANKINGS ===================== */
