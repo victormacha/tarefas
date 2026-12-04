@@ -1,6 +1,6 @@
 # Handoff: real region artwork
 
-**Done 2026-12-04:** six official Shindo Life promo illustrations (Roblox game page, RELL World) are wired in as a prototype. See `assets/SOURCES.md`: not cleared for publication, max 768x432. Open items: written permission from RELLGames or commissioned art; higher-resolution originals.
+**Done 2026-12-04 (v2):** six official Shindo Life illustrations at 1280x720 from the RELLGames YouTube channel (one hue per region), caption reveal, View Transition into the regional ranking, all six panels in the first mobile screen. See `assets/SOURCES.md`: not cleared for publication. Open items: written permission from RELLGames or commissioned art; originals above 1280 px.
 
 ## Original brief
 

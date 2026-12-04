@@ -79,7 +79,7 @@
     if (e.target.closest('#menu-btn')) { document.getElementById('nav').classList.toggle('open'); return; }
     if (e.target.closest('#nav a')) document.getElementById('nav').classList.remove('open');
     const rt = e.target.closest('.rt[data-region]');
-    if (rt && !reduce && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) { e.preventDefault(); const g = rt.closest('.gate-grid'); if (g.classList.contains('picked')) return; g.classList.add('picked'); rt.classList.add('sel'); setTimeout(() => { location.hash = rt.getAttribute('href').slice(1); }, 480); return; }
+    if (rt && !reduce && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) { e.preventDefault(); const g = rt.closest('.gate-grid'); if (g.classList.contains('picked')) return; g.classList.add('picked'); rt.classList.add('sel'); setTimeout(() => { const go = () => { location.hash = rt.getAttribute('href').slice(1); }; if (!document.startViewTransition) return go(); const art = rt.querySelector('.rgart'); if (art) art.style.viewTransitionName = 'region-art'; document.startViewTransition(() => new Promise((res) => { window.addEventListener('hashchange', () => requestAnimationFrame(res), { once: true }); setTimeout(res, 600); go(); })); }, 380); return; }
     const sc = e.target.closest('[data-scroll]'); if (sc) { e.preventDefault(); const el = document.getElementById(sc.dataset.scroll); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     const a = e.target.closest('[data-action]'); if (!a) return;
     const fn = A[a.dataset.action]; if (fn) fn(a, e); else console.warn('Unhandled action', a.dataset.action);
