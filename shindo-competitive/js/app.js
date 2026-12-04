@@ -40,7 +40,7 @@
   }
   app.render = (keep) => {
     const y = window.scrollY, r = parse();
-    document.getElementById('app').innerHTML = view(r);
+    const html = view(r); document.getElementById('app').innerHTML = html.startsWith('<!--raw-->') ? html : '<div class="wrap page">' + html + '</div>';
     shell(); document.title = 'Shindo Competitive' + (S.isDemo() ? ' [DEMO]' : '');
     if (!keep) window.scrollTo(0, 0); else window.scrollTo(0, y);
     document.querySelectorAll('#app [data-filter]').forEach(applyFilter);

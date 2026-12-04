@@ -21,6 +21,22 @@
     if (p.cat === 'spec') { const it = SC.engine.specItem(d, ctx); return t('grp.' + p.group + '.one') + ': ' + (it ? it.name : '?'); }
     return t('cat.' + p.cat) + ' ' + p.mode + ' · ' + (p.scope === 'global' ? t('scope.global') : U.regionAbbr(p.scope));
   };
+
+  /* Consistent icon set: 24px grid, 1.75 stroke, square caps. */
+  const IC = {
+    arrow: '<path d="M4 12h16M14 6l6 6-6 6"/>',
+    trophy: '<path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/>',
+    swords: '<path d="M4 4l9 9M20 4l-9 9M9 13l-4 4M15 13l4 4M3 21l3-3M21 21l-3-3"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.5 3.5 3.5 14.5 0 18M12 3c-3.5 3.5-3.5 14.5 0 18"/>',
+    users: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c3 0 4 2 4 5"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-8 8-8s8 3 8 8"/>',
+    bolt: '<path d="M13 2L5 13h6l-1 9 9-12h-6l1-8z"/>',
+    shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5L16 9.5"/>',
+    gem: '<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l3 6 3-6M12 9v12"/>',
+    flag: '<path d="M5 21V4M5 4h13l-3 4 3 4H5"/>',
+    check: '<path d="M5 12l5 5 9-10"/>'
+  };
+  U.icon = (n, cls) => '<svg class="ic ' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">' + (IC[n] || '') + '</svg>';
   U.badge = (cls, text) => '<span class="badge ' + cls + '">' + esc(text) + '</span>';
   U.statusBadge = (kind, st) => {
     const map = { pending: 'warn', accepted: 'info', submitted: 'info', refused: 'bad', completed: 'good', cancelled: 'mute',
@@ -30,7 +46,7 @@
   U.titleLabel = (ti) => (ti.key === 'custom' ? ti.text : t('title.' + ti.key));
   U.titleBadges = (e) => (e && e.titles && e.titles.length ? e.titles.map((ti) => '<span class="chip gold">' + esc(U.titleLabel(ti)) + '</span>').join('') : '');
   U.regionOptions = (sel, withAll) => (withAll ? '<option value="">' + esc(t('all')) + '</option>' : '') + SC.config.regions.map((r) => '<option value="' + r.id + '"' + (r.id === sel ? ' selected' : '') + '>' + esc(t('region.' + r.id)) + '</option>').join('');
-  U.empty = (title, text, action) => '<div class="empty"><div class="empty-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 4l16 6v12c0 11-7 18-16 22C15 40 8 33 8 22V10z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17 24l5 5 9-11" fill="none" stroke="currentColor" stroke-width="2"/></svg></div><h3>' + esc(title) + '</h3>' + (text ? '<p>' + esc(text) + '</p>' : '') + (action || '') + '</div>';
+  U.empty = (title, text, action) => '<div class="empty"><span class="empty-mark" aria-hidden="true">' + U.icon('shield') + '</span><div><h3>' + esc(title) + '</h3>' + (text ? '<p>' + esc(text) + '</p>' : '') + (action || '') + '</div></div>';
   U.avatar = (name) => '<span class="avatar" aria-hidden="true">' + esc((name || '?').trim().charAt(0).toUpperCase()) + '</span>';
 
   /* ---------- toasts ---------- */

@@ -9,7 +9,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4l24 9v18c0 16-10 26-24 31C18 57 8 47 8 31V13z' fill='%23173D27' stroke='%2370C934' stroke-width='3'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial' font-weight='800' font-size='24' fill='%2370C934'%3ESC%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -19,8 +19,8 @@
   <header class="site-head">
     <div class="wrap bar">
       <a class="brand" href="#/" aria-label="Shindo Competitive">
-        <svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><path d="M32 4l24 9v18c0 16-10 26-24 31C18 57 8 47 8 31V13z" fill="#173D27" stroke="#70C934" stroke-width="3"/><text x="32" y="41" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, Arial" font-weight="700" font-size="25" fill="#70C934">SC</text></svg>
-        <span class="brand-name">Shindo<b>Competitive</b></span>
+        <span class="mark" aria-hidden="true">SC</span>
+        <span class="lockup"><b>Shindo</b><i>Competitive</i></span>
       </a>
       <button id="menu-btn" class="menu-btn" aria-controls="nav" aria-label="Menu"><span></span><span></span><span></span></button>
       <nav id="nav" class="nav" aria-label="Main"></nav>
@@ -28,8 +28,8 @@
     </div>
   </header>
   </div>
-  <main id="app" class="wrap main" tabindex="-1"></main>
-  <footer class="site-foot"><div class="wrap"><p id="foot-text"></p><p id="foot-proto" class="mut"></p></div></footer>
+  <main id="app" class="main" tabindex="-1"></main>
+  <footer class="site-foot"><div class="wrap foot-in"><span class="mark sm" aria-hidden="true">SC</span><div><p id="foot-text"></p><p id="foot-proto" class="mut"></p></div></div></footer>
   <datalist id="countries"></datalist>
   <div id="modal-root"></div>
   <div id="toasts" class="toasts" aria-live="polite"></div>
