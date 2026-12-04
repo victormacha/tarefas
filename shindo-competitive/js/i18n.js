@@ -3,7 +3,7 @@
 window.SC = window.SC || {};
 (function () {
   const EN = {
-    'home.kicker': 'Official Shindo Life PvP league', 'home.cta.rank': 'View standings',
+    'home.h1': 'Where Shindo Life PvP gets ranked.', 'home.sub': 'Open challenges, verified results and transparent rules.', 'home.cta.rank': 'View rankings',
     'strip.phase': 'Launch phase', 'strip.regions': '6 regions', 'strip.modes': '1v1 · 2v2', 'strip.open': 'Standings open at launch',
     'div.kicker': 'Divisions', 'div.title': 'Four ways to compete', 'div.open': 'Open standings',
     'div.ov1.d': 'The flagship ladder. A Global Top 20 and a Top 40 in every region.', 'div.ov2.d': 'Fixed two-player teams, ranked as a single entry. Global Top 20 and regional Top 40.',
@@ -124,7 +124,7 @@ window.SC = window.SC || {};
     'rules.lede': 'Official regulations. Items marked “pending” are not finalized and are configurable by staff.', 'rules.toc': 'Contents'
   };
   const PT = {
-    'home.kicker': 'Liga oficial de PvP de Shindo Life', 'home.cta.rank': 'Ver classificação',
+    'home.h1': 'Onde o PvP de Shindo Life é classificado.', 'home.sub': 'Desafios abertos, resultados verificados e regras transparentes.', 'home.cta.rank': 'Ver rankings',
     'strip.phase': 'Fase de lançamento', 'strip.regions': '6 regiões', 'strip.modes': '1v1 · 2v2', 'strip.open': 'Classificações abrem no lançamento',
     'div.kicker': 'Divisões', 'div.title': 'Quatro formas de competir', 'div.open': 'Abrir classificação',
     'div.ov1.d': 'O ranking principal. Top 20 Global e Top 40 em cada região.', 'div.ov2.d': 'Times fixos de dois jogadores, classificados como uma única entrada. Top 20 Global e Top 40 regional.',
