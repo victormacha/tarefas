@@ -6,7 +6,7 @@ SC.config = {
     { id: 'AS', abbr: 'AS' }, { id: 'AF', abbr: 'AF' }, { id: 'OC', abbr: 'OC' }
   ],
   // Real artwork per region. null = built-in SVG stand-in. Set a base path such as 'assets/regions/SA' (see assets/README.md and assets/SOURCES.md).
-  assets: { regions: { SA: null, NA: null, EU: null, AS: null, AF: null, OC: null } },
+  assets: { regions: { SA: 'assets/regions/SA', NA: 'assets/regions/NA', EU: 'assets/regions/EU', AS: 'assets/regions/AS', AF: 'assets/regions/AF', OC: 'assets/regions/OC' } },
   caps: { global: 20, regional: 40, spec: 5 },
   regionalTopForGlobal: 5,
   challenge: {

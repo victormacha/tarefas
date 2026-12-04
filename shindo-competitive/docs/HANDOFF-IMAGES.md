@@ -1,4 +1,8 @@
-# Handoff: finding and adding real region artwork (needs a session with Claude in Chrome)
+# Handoff: real region artwork
+
+**Done 2026-12-04:** six official Shindo Life promo illustrations (Roblox game page, RELL World) are wired in as a prototype. See `assets/SOURCES.md`: not cleared for publication, max 768x432. Open items: written permission from RELLGames or commissioned art; higher-resolution originals.
+
+## Original brief
 
 Repo: `victormacha/tarefas`, branch `claude/shindo-competitive-frontend-s1godb`, project folder `shindo-competitive/`.
 

@@ -83,7 +83,10 @@ body::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-event
 .rt { position: relative; display: block; overflow: hidden; background: #0b120e; border: 1px solid var(--line); isolation: isolate; transition: border-color .35s, opacity .45s, filter .45s, transform .6s var(--ease); animation: tileIn 1s var(--ease) both; animation-delay: calc(var(--i, 0) * 90ms + 80ms); }
 @keyframes tileIn { from { opacity: 0; transform: translateY(26px) scale(.985); } }
 .rt .rgart { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); transform: translate(calc(var(--mx, 0) * -6px), calc(var(--my, 0) * -4px)) scale(1.03); animation: artRise 1.6s var(--ease) both; animation-delay: calc(var(--i, 0) * 90ms + 80ms); }
-.rt .rgart.img { animation: artRise 1.6s var(--ease) both, drift-img 26s ease-in-out infinite alternate; } @keyframes drift-img { to { object-position: 54% 48%; scale: 1.05; } }
+.rt .rgart.img { animation: artRise 1.6s var(--ease) both, drift-img 26s ease-in-out infinite alternate; } @keyframes drift-img { to { scale: 1.05; } }
+/* official art: keep each character's face inside every crop (wide, medium, narrow) */
+.rt .rgart.img { object-position: var(--op, 50% 35%); } .rt[data-region=SA] { --op: 47% 30%; } .rt[data-region=NA] { --op: 41% 28%; } .rt[data-region=EU] { --op: 48% 22%; } .rt[data-region=AS] { --op: 52% 40%; } .rt[data-region=AF] { --op: 68% 18%; } .rt[data-region=OC] { --op: 57% 15%; }
+.rt .rgart.img { filter: saturate(.9) contrast(1.04) brightness(.92); } .rt:has(.rgart.img) .rt-l { padding-top: 96px; background: linear-gradient(rgba(8, 12, 10, 0), rgba(8, 12, 10, .55) 40%, rgba(8, 12, 10, .92)); } .rt:has(.rgart.img) .rt-l b, .rt:has(.rgart.img) .rt-name { text-shadow: 0 2px 14px rgba(0, 0, 0, .6); }
 @keyframes artRise { from { opacity: 0; filter: blur(6px); } }
 .rt:hover { border-color: var(--acc); } .rt:hover .rgart { transform: translate(calc(var(--mx, 0) * -10px), calc(var(--my, 0) * -6px)) scale(1.09); } .rt:hover .spin { animation-duration: 18s; }
 .rt::after { content: ''; position: absolute; inset: 0; background: var(--acc); opacity: 0; transition: opacity .4s; pointer-events: none; mix-blend-mode: soft-light; }
