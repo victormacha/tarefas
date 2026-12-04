@@ -14,3 +14,6 @@ The site works without any image file: each region shows an original SVG stand-i
 - One consistent grade across the six (similar contrast and saturation) so they read as a set.
 - No watermarks, no text, no third-party logos.
 - Keep `assets/_source/` out of the published site (originals are large).
+
+## Catalog icons
+Item data ships in `js/catalog-data.js` (Shindo Life Wiki, see `SOURCES.md`). Icons are not included: the wiki's image CDN refused automated downloads. Save icons as `assets/catalog/<group>/<id>.webp` (group: bloodlines, elements, ninjatools, kenjutsu; id as in `catalog-data.js`; about 192 px, transparent) and set `SC.config.assets.catalogIcons = true`. Original URLs: `assets/catalog/icon-sources.json`. Items without a file keep their monogram.

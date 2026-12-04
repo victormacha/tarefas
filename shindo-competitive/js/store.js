@@ -15,12 +15,29 @@
     del(k) { try { window.sessionStorage.removeItem(k); } catch (e) { delete mem['s' + k]; } }
   };
 
+  /* Catalog = wiki seed (js/catalog-data.js) + items staff added. The seed is re-applied on every load so corrections ship with the site. */
+  function seeded(saved) {
+    const seed = SC.catalogSeed || {}, out = {};
+    SC.config.groups.forEach((g) => {
+      const base = (seed[g] || []).map((i) => Object.assign({ seed: true }, i)), ids = new Set(base.map((i) => i.id));
+      out[g] = base.concat((saved[g] || []).filter((i) => !i.seed && !ids.has(i.id)));
+    });
+    return out;
+  }
+  /* v1 had a separate "swords" group; swords now live inside Ninja Tools. Move staff items and every spec.swords.* reference. */
+  function migrate(d) {
+    if (!d.catalog || !d.catalog.swords) return d;
+    const sw = d.catalog.swords.map((i) => Object.assign({}, i, { sw: true })); delete d.catalog.swords;
+    d = JSON.parse(JSON.stringify(d).replace(/spec\.swords\./g, 'spec.ninjatools.').replace(/"group":"swords"/g, '"group":"ninjatools"'));
+    d.catalog.ninjatools = (d.catalog.ninjatools || []).concat(sw);
+    return d;
+  }
   function blank() {
     return {
       version: 1,
       players: [], teams: [],
       rankings: {},                       // ctx -> [entityId] (index 0 = #1)
-      catalog: { swords: [], bloodlines: [], elements: [] },
+      catalog: seeded({}),
       challenges: [], matches: [], punishments: [], audit: [], hof: [], requests: [],
       activity: {},                       // "1v1:<id>" / "2v2:<id>" -> last activity timestamp
       season: { number: 1, name: 'Season 1', startedAt: Date.now() },
@@ -42,8 +59,9 @@
     try { d = JSON.parse(ls.get(KEYS[mode]) || 'null'); } catch (e) { d = null; }
     const b = blank();
     if (!d) return b;
+    d = migrate(d);
     return Object.assign(b, d, {
-      catalog: Object.assign(b.catalog, d.catalog || {}),
+      catalog: seeded(d.catalog || {}),
       settings: Object.assign(b.settings, d.settings || {})
     });
   }

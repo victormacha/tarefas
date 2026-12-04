@@ -34,3 +34,15 @@ Every image used on the site gets one row in the register. Artwork by RELLGames 
 The `regions/<ID>-800.webp` and `-1600.webp` files are derived from these sources by `tools/optimize-assets.py` and carry the same status. Source URLs may change; the files are kept locally.
 
 **Before publishing:** get written permission from RELLGames (ask via their Roblox community / official channels), or replace with commissioned art, or set the regions back to `null` in `js/config.js` (the SVG stand-ins return).
+
+## Specialty catalog data (js/catalog-data.js)
+- **Source:** Shindo Life Wiki (Fandom community wiki), https://shindo-life-rell.fandom.com, categories Bloodlines (173), Elements (17), Ninja_Tools (114, of which 12 consumables were left out → 102) and Kenjutsu (11). Read through the public MediaWiki API on 2026-12-04; each item keeps its page title (`wiki`) and revision id (`rev`).
+- **What was taken:** facts only (name, type, rarity, level requirement, location/spawn, move names with level requirements). No article prose. Wiki text is CC BY-SA 3.0; attribution is shown on every item page and list.
+- **Status:** community data, not yet checked in game by staff. The site says so on every item page.
+- **Swords:** a subdivision of Ninja Tools, not a group: Katana and Tanto tools, plus Heavy tools whose name contains Blade or Sword (`sw: true`).
+
+## Catalog icons (not included)
+- The wiki's icons are RELLGames game art hosted on Fandom's image CDN (`static.wikia.nocookie.net`). Automated downloads from that CDN were refused (HTTP 403) on 2026-12-04, and the block was not bypassed. **No item icon is in this repository.**
+- The original icon URL of every item is listed in `assets/catalog/icon-sources.json` (group → [id, url]).
+- Until icons exist, items show a monogram in their group colour. To add icons: save them as `assets/catalog/<group>/<id>.webp` (about 192 px, transparent background) and set `SC.config.assets.catalogIcons = true` in `js/config.js`; missing files fall back to the monogram.
+- Status of those icons once added: RELLGames copyright, **prototype/reference only, not cleared for publication**, same as the region art.

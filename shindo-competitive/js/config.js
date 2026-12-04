@@ -6,7 +6,7 @@ SC.config = {
     { id: 'AS', abbr: 'AS' }, { id: 'AF', abbr: 'AF' }, { id: 'OC', abbr: 'OC' }
   ],
   // Real artwork per region. null = built-in SVG stand-in. Set a base path such as 'assets/regions/SA' (see assets/README.md and assets/SOURCES.md).
-  assets: { regions: { SA: 'assets/regions/SA', NA: 'assets/regions/NA', EU: 'assets/regions/EU', AS: 'assets/regions/AS', AF: 'assets/regions/AF', OC: 'assets/regions/OC' } },
+  assets: { catalogIcons: false, regions: { SA: 'assets/regions/SA', NA: 'assets/regions/NA', EU: 'assets/regions/EU', AS: 'assets/regions/AS', AF: 'assets/regions/AF', OC: 'assets/regions/OC' } },
   caps: { global: 20, regional: 40, spec: 5 },
   regionalTopForGlobal: 5,
   challenge: {
@@ -17,7 +17,8 @@ SC.config = {
     cooldownHours: 24, rematchDays: 7
   },
   inactivity: { warn: 14, flag: 21, review: 30 },
-  groups: ['swords', 'bloodlines', 'elements'],
+  // Specialty groups (each item has its own global Top 5). Swords are a subdivision of ninjatools (item.sw), not a group.
+  groups: ['bloodlines', 'elements', 'ninjatools', 'kenjutsu'],
   roles: ['founder', 'cofounder', 'headadmin', 'admin', 'moderator', 'regionalmanager', 'judge'],
   // PLACEHOLDER permission matrix (spec lists roles but not their powers) — see docs/PLAN.md item 9.
   perms: {

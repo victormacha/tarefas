@@ -135,12 +135,18 @@ ok('player outside regional Top 5 cannot enter global', () => {
   assert(E.validate(d, g, 'p5', 'p26').ok);
 });
 ok('specialty ranking caps at 5, separate per item; same player in several', () => {
-  const d = world(8); d.catalog.swords.push({ id: 'i1', name: 'Sword One' }, { id: 'i2', name: 'Sword Two' });
-  const a = E.specCtx('swords', 'i1'), b = E.specCtx('swords', 'i2');
+  const d = world(8); d.catalog.ninjatools.push({ id: 'i1', name: 'Sword One', sw: true }, { id: 'i2', name: 'Sword Two', sw: true });
+  const a = E.specCtx('ninjatools', 'i1'), b = E.specCtx('ninjatools', 'i2');
   for (let i = 1; i <= 5; i++) E.place(d, a, 'p' + i, null, null);
   assert(!E.place(d, a, 'p6', null, null).ok); assert(E.place(d, b, 'p1', null, null).ok);
   const r = play(d, a, 'p6', 'p3', 'c'); assert(r.res.ok);       // unranked challenger enters at #3; #5 falls out
   assert.deepEqual(E.list(d, a), ['p1', 'p2', 'p6', 'p3', 'p4']);
+});
+ok('v1 swords group migrates into Ninja Tools with its standings', () => {
+  const v1 = { catalog: { swords: [{ id: 'k', name: 'Old Sword' }], bloodlines: [], elements: [] }, rankings: { 'spec.swords.k': ['p1'] }, challenges: [{ id: 'c', ctx: 'spec.swords.k' }] };
+  S.ls.set(S.KEYS.real, JSON.stringify(v1)); S.setMode('real'); const d = S.d;
+  assert(!d.catalog.swords); assert(d.catalog.ninjatools.some((i) => i.id === 'k' && i.sw)); assert.deepEqual(d.rankings['spec.ninjatools.k'], ['p1']); assert.equal(d.challenges[0].ctx, 'spec.ninjatools.k');
+  assert(Array.isArray(d.catalog.kenjutsu)); S.resetDataset('real');
 });
 ok('2v2 uses teams as entries and is independent from 1v1', () => {
   const d = world(8);

@@ -107,7 +107,7 @@
   });
 
   /* ---------------- rankings (shared editor) ---------------- */
-  const AR = { cat: 'overall', mode: '1v1', scope: 'global' }, AS = { group: 'swords', item: '' };
+  const AR = { cat: 'overall', mode: '1v1', scope: 'global' }, AS = { group: 'bloodlines', item: '' };
   function editor(d, ctx) {
     const p = E.parse(ctx), list = E.list(d, ctx), cap = E.cap(ctx);
     const rows = list.map((id, i) => '<tr class="' + (i < 3 ? 'r' + (i + 1) : '') + '"><td class="rk"><span class="rn">' + (i + 1) + '</span></td><td>' + esc(E.name(d, p.mode, id)) + (p.mode === '2v2' ? '<small class="block mut">' + E.members(d, E.team(d, id)).map((m) => esc(m.name)).join(' + ') + '</small>' : '') + '</td><td class="act">' + btn('ar-up', '↑', idA(id, ' data-ctx="' + esc(ctx) + '" aria-label="up"')) + btn('ar-down', '↓', idA(id, ' data-ctx="' + esc(ctx) + '" aria-label="down"')) + btn('ar-move', t('moveTo'), idA(id, ' data-ctx="' + esc(ctx) + '"')) + btn('ar-remove', t('remove'), idA(id, ' data-ctx="' + esc(ctx) + '"'), 'danger') + '</td></tr>').join('');
@@ -136,17 +136,18 @@
 
   /* ---------------- specialties ---------------- */
   T.specialties = (d) => {
-    if (!d.catalog[AS.group]) AS.group = 'swords';
+    if (!d.catalog[AS.group]) AS.group = C.groups[0];
     const items = d.catalog[AS.group];
     if (!items.some((i) => i.id === AS.item)) AS.item = items[0] ? items[0].id : '';
     const grp = '<nav class="tabs">' + C.groups.map((g) => '<a class="tab' + (g === AS.group ? ' on' : '') + '" href="#/admin/specialties" data-action="as-group" data-g="' + g + '">' + esc(t('grp.' + g)) + ' <small>' + d.catalog[g].length + '</small></a>').join('') + '</nav>';
     return '<h2>' + esc(t('tab.specialties')) + '</h2><div class="notice">' + esc(t('spec.catalogNote')) + '</div>' + grp +
       '<div class="sec-row"><h3>' + esc(t('spec.catalog')) + ' · ' + esc(t('grp.' + AS.group)) + '</h3>' + btn('as-add', t('spec.addItem'), '', 'primary') + '</div>' +
-      (items.length ? '<div class="chips">' + items.map((i) => '<span class="chip sel' + (i.id === AS.item ? ' on' : '') + '"><a href="#/admin/specialties" data-action="as-item" data-i="' + i.id + '">' + esc(i.name) + ' <small>' + E.list(d, E.specCtx(AS.group, i.id)).length + '/5</small></a> <button class="x" data-action="as-del" data-i="' + i.id + '" aria-label="' + esc(t('remove')) + '">×</button></span>').join('') + '</div>' : '<p class="mut">' + esc(t('spec.emptyText')) + '</p>') +
+      (items.length > 24 ? '<label class="fld"><span>' + esc(t('spec.catalog')) + '</span><select data-change="as-pick">' + items.slice().sort((x, y) => x.name.localeCompare(y.name)).map((i) => '<option value="' + esc(i.id) + '"' + (i.id === AS.item ? ' selected' : '') + '>' + esc(i.name) + ' (' + E.list(d, E.specCtx(AS.group, i.id)).length + '/5)</option>').join('') + '</select></label>' + (items.find((i) => i.id === AS.item && !i.seed) ? ' <button class="btn sm ghost" data-action="as-del" data-i="' + esc(AS.item) + '">' + esc(t('remove')) + '</button>' : '') : items.length ? '<div class="chips">' + items.map((i) => '<span class="chip sel' + (i.id === AS.item ? ' on' : '') + '"><a href="#/admin/specialties" data-action="as-item" data-i="' + i.id + '">' + esc(i.name) + ' <small>' + E.list(d, E.specCtx(AS.group, i.id)).length + '/5</small></a>' + (i.seed ? '' : ' <button class="x" data-action="as-del" data-i="' + i.id + '" aria-label="' + esc(t('remove')) + '">×</button>') + '</span>').join('') + '</div>' : '<p class="mut">' + esc(t('spec.emptyText')) + '</p>') +
       (AS.item ? editor(d, E.specCtx(AS.group, AS.item)) + '<p class="hint">' + esc(t('spec.rule')) + '</p>' : '');
   };
   A['as-group'] = (el, ev) => { ev.preventDefault(); AS.group = el.dataset.g; AS.item = ''; refresh(); };
   A['as-item'] = (el, ev) => { ev.preventDefault(); AS.item = el.dataset.i; refresh(); };
+  A['as-pick'] = (el) => { AS.item = el.value; refresh(); };
   A['as-add'] = adm('specialties', () => { const d = D(); U.form({ title: t('spec.addItem') + ' · ' + t('grp.' + AS.group), intro: esc(t('spec.verifiedOnly')), fields: [{ name: 'name', label: t('name'), required: true, maxlength: 40 }, { name: 'src', label: t('spec.source'), required: true, hint: t('spec.sourceHint') }], onSubmit: (v) => { if (d.catalog[AS.group].some((i) => i.name.toLowerCase() === v.name.toLowerCase())) return t('err.nameTaken'); const it = { id: 'i' + S.uid('x').slice(2).replace(/[^a-z0-9]/g, ''), name: v.name, source: v.src }; d.catalog[AS.group].push(it); AS.item = it.id; S.audit(actor(), 'spec.add', AS.group + ' · ' + v.name + ' · ' + v.src); done(t('toast.saved')); } }); });
   A['as-del'] = adm('specialties', (el) => { const d = D(), it = d.catalog[AS.group].find((i) => i.id === el.dataset.i), ctx = E.specCtx(AS.group, it.id); if (E.list(d, ctx).length || d.challenges.some((c) => c.ctx === ctx && E.ACTIVE.includes(c.status))) { U.toast(t('spec.cannotDelete'), 'bad'); return; } U.confirm(t('remove'), it.name, () => { d.catalog[AS.group] = d.catalog[AS.group].filter((i) => i.id !== it.id); S.audit(actor(), 'spec.remove', AS.group + ' · ' + it.name); done(); }, true); });
 

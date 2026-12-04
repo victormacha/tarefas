@@ -57,29 +57,22 @@
   const hrefOf = (ctx) => '#/rankings/' + ctx.split('.').join('/');
   const rv = (i) => ' data-reveal style="--d:' + (i * 70) + 'ms"';
   P.home = (d) => {
-    const modes = [['o1', t('cat.overall') + ' 1v1', hrefOf('overall.1v1.global')], ['o2', t('cat.overall') + ' 2v2', hrefOf('overall.2v2.global')], ['tr', t('cat.tournament') + ' 1v1', hrefOf('tournament.1v1.global')], ['sp', t('cat.spec'), '#/rankings/spec']];
+    const modes = [['o1', t('cat.overall') + ' 1v1', hrefOf('overall.1v1.global')], ['o2', t('cat.overall') + ' 2v2', hrefOf('overall.2v2.global')], ['tr', t('cat.tournament') + ' 1v1', hrefOf('tournament.1v1.global')], ['sp', t('cat.spec'), '#/catalog']];
     return '<!--raw--><section class="gate"><div class="wrap"><header class="gate-h"><p class="eyebrow">Shindo Competitive · ' + esc(d.season.name) + '</p><h1>' + esc(t('home.pick')) + '</h1></header><nav class="gate-grid" aria-label="' + esc(t('home.pick')) + '">' +
       C.regions.map((r, i) => '<a class="rt" data-region="' + r.id + '" href="#/rankings/overall/1v1/' + r.id + '" style="--acc:' + AR.accent(r.id) + ';--i:' + i + '">' + AR.region(r.id, { vb: '0 10 400 330', par: 'xMaxYMid slice' }) + '<span class="rt-l"><b>' + r.abbr + '</b><span class="rt-name">' + esc(t('region.' + r.id)) + '</span><small class="rt-top">' + esc(t('region.top')) + '</small></span><span class="rt-go">' + U.icon('arrow') + '</span></a>').join('') + '</nav></div></section>' +
-      '<section class="sect"><div class="wrap"><header class="sec-h"' + rv(0) + '><p class="label">' + esc(t('nav.rankings')) + '</p></header><div class="mt-grid">' +
+      '<section class="sect"><div class="wrap"><header class="sec-h"' + rv(0) + '><h2>' + esc(t('home.modes')) + '</h2></header><div class="mt-grid">' +
       modes.map((m, i) => '<a class="mt" href="' + m[2] + '"' + rv(i) + '>' + AR.mode(m[0]) + '<b>' + esc(m[1]) + '</b><span class="go">' + esc(t('div.open')) + U.icon('arrow') + '</span></a>').join('') + '</div></div></section>' +
-      '<section class="sect last"><div class="wrap launch"><header class="sec-h"' + rv(0) + '><p class="label">' + esc(t('strip.phase')) + '</p><h2>' + esc(t('home.launchTitle')) + '</h2></header><div' + rv(1) + '><p class="lede">' + esc(t('home.launchText')) + '</p><div class="btn-row"><a class="btn primary" href="#/players">' + esc(t('home.register')) + U.icon('arrow') + '</a><a class="btn ghost" href="#/rules">' + esc(t('nav.rules')) + '</a></div></div></div></section>';
+      '<section class="sect last"><div class="wrap launch"><header class="sec-h"' + rv(0) + '><p class="kicker">' + esc(t('strip.phase')) + '</p><h2>' + esc(t('home.launchTitle')) + '</h2></header><div' + rv(1) + '><p class="lede">' + esc(t('home.launchText')) + '</p><div class="btn-row"><a class="btn primary" href="#/players">' + esc(t('home.register')) + U.icon('arrow') + '</a><a class="btn ghost" href="#/rules">' + esc(t('nav.rules')) + '</a></div></div></div></section>';
   };
 
   /* ===================== RANKINGS ===================== */
   P.rankings = (d, a) => {
     let cat = a[0] || 'overall'; if (!['overall', 'tournament', 'spec'].includes(cat)) cat = 'overall';
     const base = '#/rankings/'; let controls = '', board = '', title = '', note = '', scopeId = 'global';
-    const catNav = ['overall', 'tournament', 'spec'].map((c) => '<a class="cat' + (c === cat ? ' on' : '') + '" href="' + base + (c === 'spec' ? 'spec' : c + '/1v1/global') + '"' + (c === cat ? ' aria-current="page"' : '') + '>' + esc(t('cat.' + c)) + '</a>').join('');
+    const catNav = ['overall', 'tournament', 'spec'].map((c) => '<a class="cat' + (c === cat ? ' on' : '') + '" href="' + (c === 'spec' ? '#/catalog' : base + c + '/1v1/global') + '"' + (c === cat ? ' aria-current="page"' : '') + '>' + esc(t('cat.' + c)) + '</a>').join('');
     const rail = (items) => '<nav class="rail" aria-label="' + esc(t('rk.region')) + '">' + items.map((i) => '<a class="rail-i' + (i.on ? ' on' : '') + '" href="' + i.href + '"' + (i.on ? ' aria-current="true"' : '') + '>' + esc(i.label) + ' <small>' + i.count + '</small></a>').join('') + '</nav>';
-    if (cat === 'spec') {
-      const group = C.groups.includes(a[1]) ? a[1] : 'swords', items = d.catalog[group] || [], item = items.find((i) => i.id === a[2]) || items[0];
-      controls = '<div class="ctl"><span class="ctl-l">' + esc(t('category')) + '</span><div class="seg-sq">' + C.groups.map((g) => '<a class="' + (g === group ? 'on' : '') + '" href="' + base + 'spec/' + g + '">' + esc(t('grp.' + g)) + '</a>').join('') + '</div></div>';
-      if (!items.length) board = U.empty(t('spec.emptyTitle', { g: t('grp.' + group) }), t('spec.emptyText'), '<a class="go" href="#/rules">' + esc(t('nav.rules')) + U.icon('arrow') + '</a>');
-      else {
-        controls += rail(items.map((i) => ({ label: i.name, count: E.list(d, E.specCtx(group, i.id)).length + '/5', href: base + 'spec/' + group + '/' + i.id, on: i === item })));
-        title = item.name; board = standings(d, E.specCtx(group, item.id)); note = t('spec.rule');
-      }
-    } else {
+    if (cat === 'spec') return P.catalog(d, a.slice(1));   // specialties live in the catalog (one Top 5 per item)
+    {
       const mode = cat === 'tournament' ? '1v1' : (a[1] === '2v2' ? '2v2' : '1v1');
       const scope = a[2] === 'global' || C.regions.some((r) => r.id === a[2]) ? a[2] : 'global', ctx = E.ctx(cat, mode, scope); scopeId = scope;
       controls = '<div class="ctl"><span class="ctl-l">' + esc(t('rk.modality')) + '</span>' + (cat === 'overall' ? '<div class="seg-sq">' + ['1v1', '2v2'].map((m) => '<a class="' + (m === mode ? 'on' : '') + '" href="' + base + 'overall/' + m + '/' + scope + '">' + m + '</a>').join('') + '</div>' : '<div class="seg-sq"><span class="on">1v1</span></div><span class="ctl-n">' + esc(t('rk.tournamentOnly')) + '</span>') + '</div>' +
@@ -185,7 +178,7 @@
   };
 
   // New-challenge form state (kept in memory while on the page)
-  const CN = SC.cn = { cat: 'overall', mode: '1v1', scope: 'global', group: 'swords', item: '', challenger: '', defender: '', uses: false };
+  const CN = SC.cn = { cat: 'overall', mode: '1v1', scope: 'global', group: 'bloodlines', item: '', challenger: '', defender: '', uses: false };
   P.challengeNew = (d, a, q) => {
     if (q.ctx && !CN._seeded) {
       const p = E.parse(q.ctx); CN.cat = p.cat; CN.mode = p.mode; CN.scope = p.scope; if (p.cat === 'spec') { CN.group = p.group; CN.item = p.item; }

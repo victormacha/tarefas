@@ -45,10 +45,8 @@
       const t2 = [];
       C.regions.forEach((r) => { const o = shuffle(teamsBy[r.id]); o.forEach((id) => E.place(d, E.ctx('overall', '2v2', r.id), id, null, null)); o.slice(0, 5).forEach((id) => t2.push(id)); });
       shuffle(t2).slice(0, 20).forEach((id) => E.place(d, E.ctx('overall', '2v2', 'global'), id, null, null));
-      // fictional specialty items (the real catalog must be entered by staff from verified game content)
-      const names = { swords: ['Sword Alpha', 'Sword Beta', 'Sword Gamma'], bloodlines: ['Bloodline Alpha', 'Bloodline Beta', 'Bloodline Gamma'], elements: ['Element Alpha', 'Element Beta', 'Element Gamma'] };
-      C.groups.forEach((g) => names[g].forEach((n, i) => {
-        const it = { id: 'dm' + g[0] + i, name: 'DEMO ' + n, source: 'DEMO (fictional)' }; d.catalog[g].push(it);
+      // DEMO players placed on the first real catalog items of each group (players are fictional, items are the wiki seed)
+      C.groups.forEach((g) => (d.catalog[g] || []).slice(0, 3).forEach((it, i) => {
         shuffle(d.players.map((p) => p.id)).slice(0, 3 + (i % 3)).forEach((id) => E.place(d, E.specCtx(g, it.id), id, null, null));
       }));
       d.players.forEach((p) => E.touch(d, '1v1', p.id)); d.teams.forEach((x) => E.touch(d, '2v2', x.id));
@@ -72,7 +70,7 @@
       mk(ctxSA, 39, 37, (ch) => { E.accept(d, ch.id); const m = E.submitResult(d, ch.id, 'c', 'c').match; E.confirm(d, m.id, 'd', true); E.addEvidence(d, m.id, 'd', '', 'DEMO clip'); });   // under review
       mk(ctxSA, 33, 32, (ch) => { E.accept(d, ch.id); const m = E.submitResult(d, ch.id, 'c', 'c').match; E.confirm(d, m.id, 'd', false); }); // disputed
       mk('tournament.1v1.SA', 20, 19, (ch) => { E.refuse(d, ch.id); });                                   // refused → awaits staff W.O. review
-      const sw = E.list(d, E.specCtx('swords', 'dms0')); if (sw.length > 1) E.createChallenge(d, E.specCtx('swords', 'dms0'), sw[sw.length - 1], sw[0]);
+      const nt0 = (d.catalog.ninjatools || []).find((i) => i.sw), sw = nt0 ? E.list(d, E.specCtx('ninjatools', nt0.id)) : []; if (sw.length > 1) E.createChallenge(d, E.specCtx('ninjatools', nt0.id), sw[sw.length - 1], sw[0]);
       d.audit = []; S.audit({ name: 'Demo Seeder', role: 'founder' }, 'demo.generated', 'DEMO dataset (fictional)');
       S.d = prev || d;
     }

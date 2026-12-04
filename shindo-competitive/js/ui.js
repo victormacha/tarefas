@@ -25,6 +25,7 @@
   /* Consistent icon set: 24px grid, 1.75 stroke, square caps. */
   const IC = {
     arrow: '<path d="M4 12h16M14 6l6 6-6 6"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>',
     trophy: '<path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/>',
     swords: '<path d="M4 4l9 9M20 4l-9 9M9 13l-4 4M15 13l4 4M3 21l3-3M21 21l-3-3"/>',
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.5 3.5 3.5 14.5 0 18M12 3c-3.5 3.5-3.5 14.5 0 18"/>',

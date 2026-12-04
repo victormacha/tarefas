@@ -1,7 +1,7 @@
 /* Shindo Competitive — router, global event delegation, shell (header/footer/banner). */
 (function () {
   const SC = window.SC, S = SC.store, U = SC.ui, P = SC.pages, A = SC.actions, t = U.t, esc = U.esc;
-  const NAV = [['', 'nav.home'], ['rankings', 'nav.rankings'], ['players', 'nav.players'], ['teams', 'nav.teams'], ['challenges', 'nav.challenges'], ['matches', 'nav.matches'], ['hall-of-fame', 'nav.hof'], ['rules', 'nav.rules'], ['admin', 'nav.admin']];
+  const NAV = [['', 'nav.home'], ['rankings', 'nav.rankings'], ['catalog', 'nav.catalog'], ['players', 'nav.players'], ['teams', 'nav.teams'], ['challenges', 'nav.challenges'], ['matches', 'nav.matches'], ['hall-of-fame', 'nav.hof'], ['rules', 'nav.rules'], ['admin', 'nav.admin']];
   const app = SC.app = {};
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.documentElement.classList.add('js');
@@ -31,6 +31,7 @@
     switch (a) {
       case undefined: return P.home(d);
       case 'rankings': return P.rankings(d, rest);
+      case 'catalog': return P.catalog(d, rest);
       case 'players': return rest[0] ? P.player(d, rest) : P.players(d);
       case 'teams': return rest[0] ? P.team(d, rest) : P.teams(d);
       case 'challenges': return rest[0] === 'new' ? P.challengeNew(d, rest, r.q) : (rest[0] && !['active', 'completed', 'all'].includes(rest[0]) ? P.challenge(d, rest) : P.challenges(d, rest));
@@ -62,7 +63,7 @@
     const main = document.getElementById('app'); main.classList.remove('enter');
     if (!keep) { window.scrollTo(0, 0); void main.offsetWidth; main.classList.add('enter'); } else window.scrollTo(0, y);
     reveal(); parallax();
-    document.querySelectorAll('#app [data-filter]').forEach(applyFilter);
+    document.querySelectorAll('#app [data-filter]').forEach(applyFilter); if (P.catalogApply) P.catalogApply();
     document.getElementById('nav').classList.remove('open');
   };
   app.refresh = () => app.render(true);
